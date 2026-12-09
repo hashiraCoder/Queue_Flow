@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: queueflow
+          POSTGRES_PASSWORD: queueflow_test_password
+          POSTGRES_DB: queueflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://queueflow:queueflow_test_password@localhost:5432/queueflow_test?schema=public
+      TEST_DATABASE_URL: postgresql://queueflow:queueflow_test_password@localhost:5432/queueflow_test?schema=public
+      COOKIE_SECRET: ci-only-queueflow-cookie-secret-32chars-minimum
+      CSRF_SECRET: ci-only-queueflow-csrf-secret-32chars-minimum
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Apply database migrations
+        run: pnpm db:migrate:deploy
+
+      - name: Lint and format check
+        run: pnpm lint && pnpm format:check
+
+      - name: Typecheck and build
+        run: pnpm typecheck && pnpm build
+
+      - name: Unit tests
+        run: pnpm test:unit
+
+      - name: Integration tests
+        run: pnpm test:integration

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: queueflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-queueflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-queueflow_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-queueflow_dev}
+    ports:
+      - '${POSTGRES_HOST_PORT:-5433}:5432'
+    volumes:
+      - queueflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-queueflow} -d ${POSTGRES_DB:-queueflow_dev}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  queueflow_pgdata:

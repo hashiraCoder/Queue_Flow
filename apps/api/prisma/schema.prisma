@@ -1,0 +1,847 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PLATFORM_SUPER_ADMIN
+  ORGANIZATION_OWNER
+  BRANCH_MANAGER
+  COUNTER_OPERATOR
+  CUSTOMER
+}
+
+enum TicketStatus {
+  WAITING
+  CALLED
+  SERVING
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+  ABORTED
+}
+
+enum QueueStatus {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum CounterStatus {
+  AVAILABLE
+  BUSY
+  BREAK
+  OFFLINE
+}
+
+enum IndustryType {
+  HEALTHCARE
+  SALON
+  EDUCATION
+  GENERAL
+}
+
+enum OrganizationStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum BranchOperationalStatus {
+  OPEN
+  CLOSED
+  PAUSED
+  TEMPORARILY_UNAVAILABLE
+  FULLY_BOOKED
+  NOT_ACCEPTING_WALK_INS
+}
+
+enum ServiceAvailabilityStatus {
+  AVAILABLE
+  PAUSED
+  UNAVAILABLE
+}
+
+enum StaffAvailabilityStatus {
+  AVAILABLE
+  BUSY
+  ON_BREAK
+  OFF_DUTY
+  UNAVAILABLE
+}
+
+enum VisitType {
+  WALK_IN
+  APPOINTMENT
+  STAFF_ASSISTED
+  KIOSK
+}
+
+enum IntakeFieldType {
+  TEXT
+  TEXTAREA
+  SELECT
+  BOOLEAN
+  NUMBER
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model SystemSetting {
+  key       String   @id @db.VarChar(128)
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("system_settings")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String?  @unique @db.VarChar(64)
+  email        String?  @unique @db.VarChar(320)
+  displayName  String   @map("display_name") @db.VarChar(120)
+  platformRole Role     @default(CUSTOMER) @map("platform_role")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  identities          AuthIdentity[]
+  sessions            Session[]
+  recoveryCodes       RecoveryCode[]
+  memberships         Membership[]
+  sentInvitations     Invitation[]   @relation("InvitedByUser")
+  acceptedInvitations Invitation[]   @relation("AcceptedByUser")
+  assignedCounters    Counter[]      @relation("AssignedOperator")
+  staffProfiles       StaffProfile[] @relation("UserStaffProfile")
+  ownedTickets            Ticket[]                   @relation("TicketOwnerUser")
+  appointments            Appointment[]              @relation("AppointmentOwnerUser")
+  notificationSubscriptions NotificationSubscription[]
+  auditLogs               AuditLog[]
+
+  @@map("users")
+}
+
+model AuthIdentity {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  provider      String   @db.VarChar(32)
+  subject       String   @db.VarChar(255)
+  passwordHash  String?  @map("password_hash") @db.Text
+  verifiedEmail String?  @map("verified_email") @db.VarChar(320)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@map("auth_identities")
+}
+
+model Session {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  tokenHash           String    @unique @map("token_hash") @db.VarChar(64)
+  csrfTokenHash       String    @map("csrf_token_hash") @db.VarChar(64)
+  userAgent           String?   @map("user_agent") @db.VarChar(512)
+  ipHash              String?   @map("ip_hash") @db.VarChar(64)
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastSeenAt          DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model GuestSession {
+  id            String    @id @default(uuid()) @db.Uuid
+  tokenHash     String    @unique @map("token_hash") @db.VarChar(64)
+  csrfTokenHash String    @map("csrf_token_hash") @db.VarChar(64)
+  displayLabel  String?   @map("display_label") @db.VarChar(64)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tickets                 Ticket[]                   @relation("TicketOwnerGuest")
+  appointments            Appointment[]              @relation("AppointmentOwnerGuest")
+  notificationSubscriptions NotificationSubscription[]
+
+  @@index([expiresAt])
+  @@map("guest_sessions")
+}
+
+model RecoveryCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @unique @map("code_hash") @db.VarChar(64)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recovery_codes")
+}
+
+model Organization {
+  id                    String             @id @default(uuid()) @db.Uuid
+  slug                  String             @unique @db.VarChar(80)
+  name                  String             @db.VarChar(160)
+  industry              IndustryType       @default(GENERAL)
+  status                OrganizationStatus @default(ACTIVE)
+  description           String?            @db.VarChar(1000)
+  logoUrl               String?            @map("logo_url") @db.VarChar(500)
+  coverImageUrl         String?            @map("cover_image_url") @db.VarChar(500)
+  contactPhone          String?            @map("contact_phone") @db.VarChar(40)
+  contactEmail          String?            @map("contact_email") @db.VarChar(320)
+  website               String?            @db.VarChar(320)
+  publicEnabled         Boolean            @default(true) @map("public_enabled")
+  featureOverrides      Json?              @map("feature_overrides")
+  onboardingCompletedAt DateTime?          @map("onboarding_completed_at") @db.Timestamptz(6)
+  isActive              Boolean            @default(true) @map("is_active")
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships Membership[]
+  invitations Invitation[]
+  branches     Branch[]
+  staff        StaffProfile[]
+  appointments Appointment[]
+  auditLogs    AuditLog[]
+
+  @@map("organizations")
+}
+
+model Branch {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  organizationId         String                  @map("organization_id") @db.Uuid
+  slug                   String                  @unique @db.VarChar(80)
+  name                   String                  @db.VarChar(160)
+  timezone               String                  @default("UTC") @db.VarChar(64)
+  address                String?                 @db.VarChar(320)
+  contactPhone           String?                 @map("contact_phone") @db.VarChar(40)
+  customerInstructions   String?                 @map("customer_instructions") @db.VarChar(1000)
+  operationalStatus      BranchOperationalStatus @default(OPEN) @map("operational_status")
+  temporaryClosureReason String?                 @map("temporary_closure_reason") @db.VarChar(320)
+  reopensAt              DateTime?               @map("reopens_at") @db.Timestamptz(6)
+  operatingHours         Json?                   @map("operating_hours")
+  isActive               Boolean                 @default(true) @map("is_active")
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  weeklyHours  BranchOperatingHours[]
+  holidays     HolidayException[]
+  services     Service[]
+  counters     Counter[]
+  staff        StaffProfile[]
+  appointments Appointment[]
+  memberships  Membership[]
+  invitations  Invitation[]
+  auditLogs    AuditLog[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId])
+  @@map("branches")
+}
+
+model BranchOperatingHours {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  branchId       String  @map("branch_id") @db.Uuid
+  dayOfWeek      Int     @map("day_of_week")
+  openTime       String? @map("open_time") @db.VarChar(5)
+  closeTime      String? @map("close_time") @db.VarChar(5)
+  isClosed       Boolean @default(false) @map("is_closed")
+
+  branch Branch @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([branchId, dayOfWeek])
+  @@index([organizationId, branchId])
+  @@map("branch_operating_hours")
+}
+
+model HolidayException {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  holidayDate    DateTime @map("holiday_date") @db.Date
+  name           String   @db.VarChar(160)
+  isClosed       Boolean  @default(true) @map("is_closed")
+  openTime       String?  @map("open_time") @db.VarChar(5)
+  closeTime      String?  @map("close_time") @db.VarChar(5)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch Branch @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([branchId, holidayDate])
+  @@index([organizationId, branchId, holidayDate])
+  @@map("holiday_exceptions")
+}
+
+model Service {
+  id                         String                    @id @default(uuid()) @db.Uuid
+  organizationId             String                    @map("organization_id") @db.Uuid
+  branchId                   String                    @map("branch_id") @db.Uuid
+  code                       String                    @db.VarChar(16)
+  slug                       String                    @db.VarChar(100)
+  name                       String                    @db.VarChar(160)
+  category                   String?                   @db.VarChar(80)
+  description                String?                   @db.VarChar(500)
+  defaultDurationSeconds     Int                       @default(300) @map("default_duration_seconds")
+  ewmaDurationSeconds        Float                     @default(300) @map("ewma_duration_seconds")
+  ewmaAlpha                  Float                     @default(0.2) @map("ewma_alpha")
+  noShowGraceSeconds         Int                       @default(180) @map("no_show_grace_seconds")
+  allowRejoinOnNoShow        Boolean                   @default(false) @map("allow_rejoin_on_no_show")
+  maxQueueCapacity           Int?                      @map("max_queue_capacity")
+  oneActiveTicketPerCustomer Boolean                   @default(true) @map("one_active_ticket_per_customer")
+  priceMinor                 Int?                      @map("price_minor")
+  currency                   String                    @default("INR") @db.VarChar(8)
+  publicVisible              Boolean                   @default(true) @map("public_visible")
+  walkInEnabled              Boolean                   @default(true) @map("walk_in_enabled")
+  appointmentsEnabled        Boolean                   @default(false) @map("appointments_enabled")
+  allowStaffSelection        Boolean                   @default(false) @map("allow_staff_selection")
+  availabilityStatus         ServiceAvailabilityStatus @default(AVAILABLE) @map("availability_status")
+  requiredDocuments          Json?                     @map("required_documents")
+  customerInstructions       String?                   @map("customer_instructions") @db.VarChar(500)
+  operatingHours             Json?                     @map("operating_hours")
+  isActive                   Boolean                   @default(true) @map("is_active")
+  createdAt                  DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch           Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  intakeFields     ServiceIntakeField[]
+  counterServices  CounterService[]
+  staffAssignments StaffServiceAssignment[]
+  activeCounters   Counter[]               @relation("ActiveCounterService")
+  queues           Queue[]
+  tickets          Ticket[]
+  appointments     Appointment[]
+  dailyMetrics     DailyMetric[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, branchId, id])
+  @@unique([branchId, code])
+  @@unique([branchId, slug])
+  @@index([organizationId, branchId])
+  @@map("services")
+}
+
+model ServiceIntakeField {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  branchId       String          @map("branch_id") @db.Uuid
+  serviceId      String          @map("service_id") @db.Uuid
+  key            String          @db.VarChar(48)
+  label          String          @db.VarChar(120)
+  fieldType      IntakeFieldType @default(TEXT) @map("field_type")
+  required       Boolean         @default(false)
+  optionsJson    Json?           @map("options_json")
+  placeholder    String?         @db.VarChar(160)
+  helpText       String?         @map("help_text") @db.VarChar(240)
+  sortOrder      Int             @default(0) @map("sort_order")
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  service Service @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+
+  @@unique([serviceId, key])
+  @@index([organizationId, branchId, serviceId])
+  @@map("service_intake_fields")
+}
+
+model StaffProfile {
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @map("organization_id") @db.Uuid
+  branchId          String?                 @map("branch_id") @db.Uuid
+  userId            String?                 @map("user_id") @db.Uuid
+  displayName       String                  @map("display_name") @db.VarChar(120)
+  title             String?                 @db.VarChar(120)
+  bio               String?                 @db.VarChar(500)
+  photoUrl          String?                 @map("photo_url") @db.VarChar(500)
+  publicVisible     Boolean                 @default(true) @map("public_visible")
+  status            StaffAvailabilityStatus @default(AVAILABLE)
+  assignedCounterId String?                 @map("assigned_counter_id") @db.Uuid
+  breakRequested    Boolean                 @default(false) @map("break_requested")
+  version           Int                     @default(1)
+  isActive          Boolean                 @default(true) @map("is_active")
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization       Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch             Branch?                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user               User?                    @relation("UserStaffProfile", fields: [userId], references: [id], onDelete: SetNull)
+  assignedCounter    Counter?                 @relation("CounterAssignedStaff", fields: [assignedCounterId], references: [id], onDelete: SetNull)
+  serviceAssignments StaffServiceAssignment[]
+  schedules          StaffSchedule[]
+  preferredTickets   Ticket[]                 @relation("PreferredStaffTicket")
+  assignedTickets    Ticket[]                 @relation("AssignedStaffTicket")
+  appointments       Appointment[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, userId])
+  @@index([organizationId, branchId])
+  @@map("staff_profiles")
+}
+
+model StaffServiceAssignment {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  staffId        String   @map("staff_id") @db.Uuid
+  serviceId      String   @map("service_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  staff   StaffProfile @relation(fields: [organizationId, staffId], references: [organizationId, id], onDelete: Cascade)
+  service Service      @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+
+  @@unique([staffId, serviceId])
+  @@index([organizationId, branchId])
+  @@map("staff_service_assignments")
+}
+
+model StaffSchedule {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  staffId        String  @map("staff_id") @db.Uuid
+  dayOfWeek      Int     @map("day_of_week")
+  startTime      String  @map("start_time") @db.VarChar(5)
+  endTime        String  @map("end_time") @db.VarChar(5)
+  isWorking      Boolean @default(true) @map("is_working")
+
+  staff StaffProfile @relation(fields: [organizationId, staffId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([staffId, dayOfWeek])
+  @@index([organizationId, staffId])
+  @@map("staff_schedules")
+}
+
+model Counter {
+  id                     String        @id @default(uuid()) @db.Uuid
+  organizationId         String        @map("organization_id") @db.Uuid
+  branchId               String        @map("branch_id") @db.Uuid
+  name                   String        @db.VarChar(80)
+  status                 CounterStatus @default(OFFLINE)
+  activeServiceId        String?       @map("active_service_id") @db.Uuid
+  assignedOperatorUserId String?       @map("assigned_operator_user_id") @db.Uuid
+  breakRequested         Boolean       @default(false) @map("break_requested")
+  version                Int           @default(1)
+  isActive               Boolean       @default(true) @map("is_active")
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch           Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  activeService    Service?         @relation("ActiveCounterService", fields: [organizationId, branchId, activeServiceId], references: [organizationId, branchId, id])
+  assignedOperator User?            @relation("AssignedOperator", fields: [assignedOperatorUserId], references: [id], onDelete: SetNull)
+  assignedStaff    StaffProfile[]   @relation("CounterAssignedStaff")
+  counterServices  CounterService[]
+  tickets          Ticket[]
+
+  @@unique([organizationId, branchId, id])
+  @@unique([branchId, name])
+  @@index([organizationId, branchId])
+  @@map("counters")
+}
+
+model CounterService {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  counterId      String   @map("counter_id") @db.Uuid
+  serviceId      String   @map("service_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  counter Counter @relation(fields: [organizationId, branchId, counterId], references: [organizationId, branchId, id], onDelete: Cascade)
+  service Service @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+
+  @@unique([counterId, serviceId])
+  @@index([organizationId, branchId])
+  @@map("counter_services")
+}
+
+model Queue {
+  id                  String      @id @default(uuid()) @db.Uuid
+  organizationId      String      @map("organization_id") @db.Uuid
+  branchId            String      @map("branch_id") @db.Uuid
+  serviceId           String      @map("service_id") @db.Uuid
+  name                String      @db.VarChar(160)
+  status              QueueStatus @default(OPEN)
+  version             Int         @default(1)
+  nextTokenNumber     Int         @default(1) @map("next_token_number")
+  nextArrivalSequence Int         @default(1) @map("next_arrival_sequence")
+  openedAt            DateTime?   @map("opened_at") @db.Timestamptz(6)
+  closedAt            DateTime?   @map("closed_at") @db.Timestamptz(6)
+  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  service Service  @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+  tickets Ticket[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, branchId, id])
+  @@index([organizationId, branchId, serviceId])
+  @@map("queues")
+}
+
+model Ticket {
+  id                         String       @id @default(uuid()) @db.Uuid
+  organizationId             String       @map("organization_id") @db.Uuid
+  branchId                   String       @map("branch_id") @db.Uuid
+  queueId                    String       @map("queue_id") @db.Uuid
+  serviceId                  String       @map("service_id") @db.Uuid
+  tokenNumber                Int          @map("token_number")
+  displayToken               String       @map("display_token") @db.VarChar(32)
+  arrivalSequence            Int          @map("arrival_sequence")
+  status                     TicketStatus @default(WAITING)
+  visitType                  VisitType    @default(WALK_IN) @map("visit_type")
+  customerDisplayName        String?      @map("customer_display_name") @db.VarChar(120)
+  intakeData                 Json?        @map("intake_data")
+  counterId                  String?      @map("counter_id") @db.Uuid
+  preferredStaffId           String?      @map("preferred_staff_id") @db.Uuid
+  assignedStaffId            String?      @map("assigned_staff_id") @db.Uuid
+  ownerUserId                String?      @map("owner_user_id") @db.Uuid
+  ownerGuestSessionId        String?      @map("owner_guest_session_id") @db.Uuid
+  ownerKey                   String       @map("owner_key") @db.VarChar(80)
+  enforceOneActivePerCustomer Boolean     @default(true) @map("enforce_one_active_per_customer")
+  recallCount                Int          @default(0) @map("recall_count")
+  lastRecalledAt             DateTime?    @map("last_recalled_at") @db.Timestamptz(6)
+  transferredFromTicketId    String?      @map("transferred_from_ticket_id") @db.Uuid
+  feedbackRating             Int?         @map("feedback_rating")
+  feedbackComment            String?      @map("feedback_comment") @db.VarChar(500)
+  feedbackSubmittedAt        DateTime?    @map("feedback_submitted_at") @db.Timestamptz(6)
+  callGeneration             Int          @default(0) @map("call_generation")
+  version                    Int          @default(1)
+  joinedAt                   DateTime     @default(now()) @map("joined_at") @db.Timestamptz(6)
+  calledAt                   DateTime?    @map("called_at") @db.Timestamptz(6)
+  servingStartedAt           DateTime?    @map("serving_started_at") @db.Timestamptz(6)
+  completedAt                DateTime?    @map("completed_at") @db.Timestamptz(6)
+  cancelledAt                DateTime?    @map("cancelled_at") @db.Timestamptz(6)
+  noShowAt                   DateTime?    @map("no_show_at") @db.Timestamptz(6)
+  abortedAt                  DateTime?    @map("aborted_at") @db.Timestamptz(6)
+  noShowDeadlineAt           DateTime?    @map("no_show_deadline_at") @db.Timestamptz(6)
+  abortReason                String?      @map("abort_reason") @db.VarChar(320)
+  estimatedServiceAt         DateTime?    @map("estimated_service_at") @db.Timestamptz(6)
+  etaCalculatedAt            DateTime?    @map("eta_calculated_at") @db.Timestamptz(6)
+  etaQueueVersion            Int?         @map("eta_queue_version")
+  createdAt                  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  queue             Queue         @relation(fields: [organizationId, branchId, queueId], references: [organizationId, branchId, id], onDelete: Cascade)
+  service           Service       @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+  counter           Counter?      @relation(fields: [organizationId, branchId, counterId], references: [organizationId, branchId, id])
+  preferredStaff    StaffProfile? @relation("PreferredStaffTicket", fields: [organizationId, preferredStaffId], references: [organizationId, id])
+  assignedStaff     StaffProfile? @relation("AssignedStaffTicket", fields: [organizationId, assignedStaffId], references: [organizationId, id])
+  ownerUser         User?         @relation("TicketOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  ownerGuestSession GuestSession? @relation("TicketOwnerGuest", fields: [ownerGuestSessionId], references: [id], onDelete: SetNull)
+  appointment               Appointment?
+  events                    TicketEvent[]
+  serviceRecord             ServiceRecord?
+  notificationSubscriptions NotificationSubscription[]
+  notificationEvents        NotificationEvent[]
+
+  @@unique([queueId, tokenNumber])
+  @@unique([queueId, arrivalSequence])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@index([queueId, status, arrivalSequence])
+  @@map("tickets")
+}
+
+model TicketEvent {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  ticketId       String        @map("ticket_id") @db.Uuid
+  fromStatus     TicketStatus? @map("from_status")
+  toStatus       TicketStatus  @map("to_status")
+  actorType      String        @map("actor_type") @db.VarChar(16)
+  actorId        String?       @map("actor_id") @db.Uuid
+  counterId      String?       @map("counter_id") @db.Uuid
+  callGeneration Int           @default(0) @map("call_generation")
+  reason         String?       @db.VarChar(320)
+  metadata       Json?
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket Ticket @relation(fields: [organizationId, ticketId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("ticket_events")
+}
+
+model ServiceRecord {
+  id                     String       @id @default(uuid()) @db.Uuid
+  organizationId         String       @map("organization_id") @db.Uuid
+  branchId               String       @map("branch_id") @db.Uuid
+  serviceId              String       @map("service_id") @db.Uuid
+  queueId                String       @map("queue_id") @db.Uuid
+  counterId              String?      @map("counter_id") @db.Uuid
+  ticketId               String       @unique @map("ticket_id") @db.Uuid
+  finalStatus            TicketStatus @map("final_status")
+  joinedAt               DateTime     @map("joined_at") @db.Timestamptz(6)
+  calledAt               DateTime?    @map("called_at") @db.Timestamptz(6)
+  servingStartedAt       DateTime?    @map("serving_started_at") @db.Timestamptz(6)
+  endedAt                DateTime     @map("ended_at") @db.Timestamptz(6)
+  waitDurationSeconds    Int?         @map("wait_duration_seconds")
+  serviceDurationSeconds Int?         @map("service_duration_seconds")
+  estimatedServiceAt     DateTime?    @map("estimated_service_at") @db.Timestamptz(6)
+  createdAt              DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket Ticket @relation(fields: [organizationId, ticketId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, ticketId])
+  @@index([organizationId, branchId, serviceId, endedAt])
+  @@map("service_records")
+}
+
+model OutboxEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  branchId       String?   @map("branch_id") @db.Uuid
+  queueId        String?   @map("queue_id") @db.Uuid
+  ticketId       String?   @map("ticket_id") @db.Uuid
+  eventType      String    @map("event_type") @db.VarChar(64)
+  aggregateType  String    @map("aggregate_type") @db.VarChar(32)
+  aggregateId    String    @map("aggregate_id") @db.Uuid
+  entityVersion  Int       @map("entity_version")
+  rooms          Json
+  payload        Json
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error") @db.Text
+  availableAt    DateTime  @default(now()) @map("available_at") @db.Timestamptz(6)
+  publishedAt    DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, createdAt])
+  @@map("outbox_events")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorIdentity  String   @map("actor_identity") @db.VarChar(128)
+  endpoint       String   @db.VarChar(160)
+  idempotencyKey String   @map("idempotency_key") @db.VarChar(128)
+  requestHash    String   @map("request_hash") @db.VarChar(64)
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([actorIdentity, endpoint, idempotencyKey])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model Membership {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  branchId       String?  @map("branch_id") @db.Uuid
+  role           Role
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id])
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Invitation {
+  id               String    @id @default(uuid()) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  branchId         String?   @map("branch_id") @db.Uuid
+  role             Role
+  tokenHash        String    @unique @map("token_hash") @db.VarChar(64)
+  intendedUsername String?   @map("intended_username") @db.VarChar(64)
+  intendedEmail    String?   @map("intended_email") @db.VarChar(320)
+  invitedByUserId  String    @map("invited_by_user_id") @db.Uuid
+  acceptedByUserId String?   @map("accepted_by_user_id") @db.Uuid
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt       DateTime? @map("accepted_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id])
+  invitedByUser  User         @relation("InvitedByUser", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  acceptedByUser User?        @relation("AcceptedByUser", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([expiresAt])
+  @@map("invitations")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String?  @map("branch_id") @db.Uuid
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  action         String   @db.VarChar(120)
+  resourceType   String   @map("resource_type") @db.VarChar(64)
+  resourceId     String?  @map("resource_id") @db.Uuid
+  metadata       Json?
+  requestId      String?  @map("request_id") @db.VarChar(128)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id])
+  actorUser    User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([branchId, createdAt])
+  @@map("audit_logs")
+}
+
+model RateLimitBucket {
+  key         String   @id @db.VarChar(255)
+  count       Int      @default(0)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}
+
+model DailyMetric {
+  id                        String   @id @default(uuid()) @db.Uuid
+  organizationId            String   @map("organization_id") @db.Uuid
+  branchId                  String   @map("branch_id") @db.Uuid
+  serviceId                 String   @map("service_id") @db.Uuid
+  metricDate                DateTime @map("metric_date") @db.Date
+  totalJoined               Int      @default(0) @map("total_joined")
+  completedCount            Int      @default(0) @map("completed_count")
+  noShowCount               Int      @default(0) @map("no_show_count")
+  cancelledCount            Int      @default(0) @map("cancelled_count")
+  abortedCount              Int      @default(0) @map("aborted_count")
+  avgWaitSeconds            Float?   @map("avg_wait_seconds")
+  p50WaitSeconds            Float?   @map("p50_wait_seconds")
+  p90WaitSeconds            Float?   @map("p90_wait_seconds")
+  p95WaitSeconds            Float?   @map("p95_wait_seconds")
+  avgServiceDurationSeconds Float?   @map("avg_service_duration_seconds")
+  etaMaeSeconds             Float?   @map("eta_mae_seconds")
+  etaSampleCount            Int      @default(0) @map("eta_sample_count")
+  slaTargetWaitSeconds      Int      @default(900) @map("sla_target_wait_seconds")
+  slaMetCount               Int      @default(0) @map("sla_met_count")
+  slaMeasuredCount          Int      @default(0) @map("sla_measured_count")
+  totalServingSeconds       Int      @default(0) @map("total_serving_seconds")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  service Service @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+
+  @@unique([organizationId, branchId, serviceId, metricDate])
+  @@index([organizationId, metricDate])
+  @@index([branchId, metricDate])
+  @@map("daily_metrics")
+}
+
+model Appointment {
+  id                  String            @id @default(uuid()) @db.Uuid
+  organizationId      String            @map("organization_id") @db.Uuid
+  branchId            String            @map("branch_id") @db.Uuid
+  serviceId           String            @map("service_id") @db.Uuid
+  staffId             String?           @map("staff_id") @db.Uuid
+  ownerUserId         String?           @map("owner_user_id") @db.Uuid
+  ownerGuestSessionId String?           @map("owner_guest_session_id") @db.Uuid
+  ownerKey            String            @map("owner_key") @db.VarChar(80)
+  bookingCode         String            @unique @map("booking_code") @db.VarChar(16)
+  customerDisplayName String?           @map("customer_display_name") @db.VarChar(120)
+  intakeData          Json?             @map("intake_data")
+  startsAt            DateTime          @map("starts_at") @db.Timestamptz(6)
+  endsAt              DateTime          @map("ends_at") @db.Timestamptz(6)
+  status              AppointmentStatus @default(BOOKED)
+  ticketId            String?           @unique @map("ticket_id") @db.Uuid
+  notes               String?           @db.VarChar(320)
+  version             Int               @default(1)
+  checkedInAt         DateTime?         @map("checked_in_at") @db.Timestamptz(6)
+  cancelledAt         DateTime?         @map("cancelled_at") @db.Timestamptz(6)
+  completedAt         DateTime?         @map("completed_at") @db.Timestamptz(6)
+  noShowAt            DateTime?         @map("no_show_at") @db.Timestamptz(6)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  service           Service       @relation(fields: [organizationId, branchId, serviceId], references: [organizationId, branchId, id], onDelete: Cascade)
+  staff             StaffProfile? @relation(fields: [organizationId, staffId], references: [organizationId, id], onDelete: Restrict)
+  ownerUser         User?         @relation("AppointmentOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  ownerGuestSession GuestSession? @relation("AppointmentOwnerGuest", fields: [ownerGuestSessionId], references: [id], onDelete: SetNull)
+  ticket            Ticket?       @relation(fields: [organizationId, ticketId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, ticketId])
+  @@index([organizationId, branchId, startsAt])
+  @@index([staffId, startsAt, status])
+  @@index([ownerKey, startsAt])
+  @@map("appointments")
+}
+
+model NotificationSubscription {
+  id             String   @id @default(uuid()) @db.Uuid
+  ownerKey       String   @map("owner_key") @db.VarChar(80)
+  userId         String?  @map("user_id") @db.Uuid
+  guestSessionId String?  @map("guest_session_id") @db.Uuid
+  ticketId       String?  @map("ticket_id") @db.Uuid
+  endpoint       String   @db.Text
+  p256dh         String   @db.Text
+  auth           String   @db.Text
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestSession GuestSession?       @relation(fields: [guestSessionId], references: [id], onDelete: Cascade)
+  ticket       Ticket?             @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  events       NotificationEvent[]
+
+  @@unique([ownerKey, endpoint])
+  @@index([ticketId, isActive])
+  @@map("notification_subscriptions")
+}
+
+model NotificationEvent {
+  id             String                     @id @default(uuid()) @db.Uuid
+  subscriptionId String                     @map("subscription_id") @db.Uuid
+  ticketId       String?                    @map("ticket_id") @db.Uuid
+  eventType      String                     @map("event_type") @db.VarChar(64)
+  status         NotificationDeliveryStatus @default(QUEUED)
+  errorMessage   String?                    @map("error_message") @db.VarChar(320)
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscription NotificationSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  ticket       Ticket?                  @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@map("notification_events")
+}

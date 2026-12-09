@@ -1,0 +1,53 @@
+{
+  "name": "queueflow-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QueueFlow V1.0 — Multi-tenant virtual queue and service orchestration platform",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @queueflow/api --filter @queueflow/web dev",
+    "dev:api": "pnpm --filter @queueflow/api dev",
+    "dev:web": "pnpm --filter @queueflow/web dev",
+    "build": "pnpm --filter @queueflow/shared-types build && pnpm --filter @queueflow/api build && pnpm --filter @queueflow/web build",
+    "typecheck": "pnpm --filter @queueflow/shared-types build && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm test:unit",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "db:generate": "pnpm --filter @queueflow/api db:generate",
+    "db:migrate": "pnpm --filter @queueflow/api db:migrate",
+    "db:migrate:deploy": "pnpm --filter @queueflow/api db:migrate:deploy",
+    "db:seed": "pnpm --filter @queueflow/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@queueflow/shared-types": "workspace:*",
+    "@types/node": "^24.10.1",
+    "@types/supertest": "7.2.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "socket.io-client": "4.8.4",
+    "supertest": "7.3.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

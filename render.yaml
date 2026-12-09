@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: queueflow-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @queueflow/shared-types build && pnpm --filter @queueflow/api build
+    startCommand: pnpm --filter @queueflow/api db:migrate:deploy && pnpm --filter @queueflow/api start
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: WORKER_MODE
+        value: embedded
+      - key: EMAIL_PROVIDER
+        value: disabled
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: APP_ORIGIN
+        sync: false
+      - key: CORS_ORIGINS
+        value: ''
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
