@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+apps/api/src/generated/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
