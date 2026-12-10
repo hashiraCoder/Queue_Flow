@@ -3,7 +3,7 @@ import { ROLES } from '@queueflow/shared-types';
 import { ArrowRight, KeyRound, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import {
   AlertBanner,
@@ -26,10 +26,15 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { auth, refreshAuth } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [guestLabel, setGuestLabel] = useState('');
   const [guestPending, setGuestPending] = useState(false);
+
+  const nextParam = searchParams.get('next');
+  const safeNext =
+    nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
 
   const {
     register,
@@ -43,7 +48,17 @@ export function LoginPage() {
     setServerError(null);
     try {
       const res = await loginAccount(values);
-      await refreshAuth();
+      const refreshed = await refreshAuth();
+      if (!refreshed.authenticated) {
+        setServerError(
+          'Sign-in succeeded, but your browser blocked the session cookie across domains. Enable third-party cookies or deploy behind the same-origin /api proxy.',
+        );
+        return;
+      }
+      if (safeNext) {
+        navigate(safeNext);
+        return;
+      }
       const user = res.user;
       if (user?.platformRole === ROLES.PLATFORM_SUPER_ADMIN) {
         navigate('/admin');
@@ -51,7 +66,7 @@ export function LoginPage() {
         const onlyOperator = user.memberships.every((m) => m.role === ROLES.COUNTER_OPERATOR);
         navigate(onlyOperator ? '/operator' : '/org');
       } else {
-        navigate('/');
+        navigate('/org/onboarding');
       }
     } catch (err) {
       setServerError(err instanceof ApiClientError ? err.message : 'Unable to sign in');
@@ -63,8 +78,14 @@ export function LoginPage() {
     setGuestPending(true);
     try {
       await startGuestSession(guestLabel.trim() || undefined);
-      await refreshAuth();
-      navigate('/');
+      const refreshed = await refreshAuth();
+      if (!refreshed.authenticated) {
+        setServerError(
+          'Guest pass created, but your browser blocked the session cookie across domains.',
+        );
+        return;
+      }
+      navigate(safeNext ?? '/directory');
     } catch (err) {
       setServerError(
         err instanceof ApiClientError ? err.message : 'Unable to start visitor session',
