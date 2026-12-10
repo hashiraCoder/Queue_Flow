@@ -77,24 +77,33 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </Link>
             )}
 
-            {isSignedIn && (activeOrg || canOperateDesk) && (
-              <Link
-                to={activeOrg?.role === ROLES.COUNTER_OPERATOR ? '/operator' : '/org'}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--qf-border)] bg-[var(--qf-surface)] px-3 py-1.5 text-xs font-medium text-[var(--qf-text)] hover:bg-[var(--qf-surface-subtle)]"
-              >
-                {activeOrg?.role === ROLES.COUNTER_OPERATOR ? (
-                  <>
-                    <MonitorPlay className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
-                    <span>Operator Desk</span>
-                  </>
-                ) : (
-                  <>
-                    <Building2 className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
-                    <span>Workspace</span>
-                  </>
-                )}
-              </Link>
-            )}
+            {isSignedIn &&
+              (activeOrg || canOperateDesk ? (
+                <Link
+                  to={activeOrg?.role === ROLES.COUNTER_OPERATOR ? '/operator' : '/org'}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--qf-border)] bg-[var(--qf-surface)] px-3 py-1.5 text-xs font-medium text-[var(--qf-text)] hover:bg-[var(--qf-surface-subtle)]"
+                >
+                  {activeOrg?.role === ROLES.COUNTER_OPERATOR ? (
+                    <>
+                      <MonitorPlay className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
+                      <span>Operator Desk</span>
+                    </>
+                  ) : (
+                    <>
+                      <Building2 className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
+                      <span>Workspace</span>
+                    </>
+                  )}
+                </Link>
+              ) : (
+                <Link
+                  to="/org/onboarding"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--qf-border)] bg-[var(--qf-surface)] px-3 py-1.5 text-xs font-medium text-[var(--qf-text)] hover:bg-[var(--qf-surface-subtle)]"
+                >
+                  <Building2 className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
+                  <span>Set up organization</span>
+                </Link>
+              ))}
 
             {isSignedIn && auth?.user ? (
               <div className="flex items-center gap-2">
