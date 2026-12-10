@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Badge, EmptyState } from '../components/ui';
 import { useWorkspace } from '../contexts/WorkspaceContext';
@@ -52,6 +52,7 @@ export function OrganizationLayout({
   children: ReactNode;
   allowNoOrg?: boolean;
 }) {
+  const location = useLocation();
   const { auth, isLoading: authLoading, logout, isLoggingOut } = useAuth();
   const {
     organizations,
@@ -307,17 +308,19 @@ export function OrganizationLayout({
   return (
     <div className="flex min-h-screen bg-[var(--qf-bg)] text-[var(--qf-text)]">
       {/* Desktop Sidebar */}
-      <aside
-        className={cn(
-          'sticky top-0 hidden h-screen shrink-0 border-r border-[var(--qf-border)] bg-[var(--qf-sidebar)] transition-[width] duration-200 lg:block',
-          collapsed ? 'w-[68px]' : 'w-64',
-        )}
-      >
-        {renderSidebarContent(false)}
-      </aside>
+      {isSignedInStaff && (
+        <aside
+          className={cn(
+            'sticky top-0 hidden h-screen shrink-0 border-r border-[var(--qf-border)] bg-[var(--qf-sidebar)] transition-[width] duration-200 lg:block',
+            collapsed ? 'w-[68px]' : 'w-64',
+          )}
+        >
+          {renderSidebarContent(false)}
+        </aside>
+      )}
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
+      {isSignedInStaff && mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
@@ -450,7 +453,7 @@ export function OrganizationLayout({
               description="Sign in with a staff, manager, or owner account to access organization operations."
               action={
                 <Link
-                  to="/login"
+                  to={`/login?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
                   className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
                 >
                   Sign in to continue
