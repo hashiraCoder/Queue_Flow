@@ -21,6 +21,10 @@ export function useAuth() {
 
   async function refreshAuth() {
     await queryClient.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
+    return queryClient.fetchQuery({
+      queryKey: AUTH_ME_QUERY_KEY,
+      queryFn: fetchAuthMe,
+    });
   }
 
   return {
