@@ -54,9 +54,18 @@ export function RegisterPage() {
         email: values.email || undefined,
         password: values.password,
       });
-      await refreshAuth();
+      const refreshed = await refreshAuth();
       if (res.recoveryCodes && res.recoveryCodes.length > 0) {
         setRecoveryCodes(res.recoveryCodes);
+        if (!refreshed.authenticated) {
+          setServerError(
+            'Account created, but your browser blocked the session cookie across domains. Save your recovery codes, then allow cookies or use the same-origin /api proxy to sign in.',
+          );
+        }
+      } else if (!refreshed.authenticated) {
+        setServerError(
+          'Account created, but your browser blocked the session cookie across domains.',
+        );
       } else {
         navigate('/org/onboarding');
       }
