@@ -418,7 +418,9 @@ export function BranchesPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    loading={toggleMutation.isPending}
+                    loading={
+                      toggleMutation.isPending && toggleMutation.variables?.branchId === b.id
+                    }
                     onClick={() => toggleMutation.mutate({ branchId: b.id, isActive: !b.isActive })}
                   >
                     {b.isActive ? 'Deactivate' : 'Activate'}
