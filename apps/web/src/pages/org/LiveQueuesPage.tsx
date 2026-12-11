@@ -378,13 +378,17 @@ export function LiveQueuesPage() {
             cell: (q) => {
               if (!canManageOrg)
                 return <span className="text-xs text-[var(--qf-text-muted)]">View only</span>;
+              const isRowPending =
+                transitionMutation.isPending && transitionMutation.variables?.queueId === q.id;
+              const pendingAction = isRowPending ? transitionMutation.variables?.action : null;
               return (
                 <div className="flex justify-end gap-1.5">
                   {q.status === QUEUE_STATUS.CLOSED && (
                     <Button
                       size="sm"
                       variant="success"
-                      loading={transitionMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingAction === 'open'}
                       onClick={() => transitionMutation.mutate({ queueId: q.id, action: 'open' })}
                     >
                       <Play className="h-3 w-3" />
@@ -395,7 +399,8 @@ export function LiveQueuesPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      loading={transitionMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingAction === 'pause'}
                       onClick={() => transitionMutation.mutate({ queueId: q.id, action: 'pause' })}
                     >
                       <Pause className="h-3 w-3" />
@@ -406,7 +411,8 @@ export function LiveQueuesPage() {
                     <Button
                       size="sm"
                       variant="primary"
-                      loading={transitionMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingAction === 'resume'}
                       onClick={() => transitionMutation.mutate({ queueId: q.id, action: 'resume' })}
                     >
                       <Play className="h-3 w-3" />
@@ -417,7 +423,8 @@ export function LiveQueuesPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      loading={transitionMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingAction === 'close'}
                       onClick={() => transitionMutation.mutate({ queueId: q.id, action: 'close' })}
                     >
                       <Square className="h-3 w-3" />
