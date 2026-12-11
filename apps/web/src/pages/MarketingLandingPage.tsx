@@ -15,10 +15,12 @@ import {
   Ticket,
   Users,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Card, CardContent } from '../components/ui';
 import { useAuth } from '../hooks/useAuth';
+import { listPublicBranches } from '../lib/api-client';
 
 type SolutionKey = 'HEALTHCARE' | 'SALON' | 'EDUCATION';
 
@@ -118,6 +120,34 @@ export function MarketingLandingPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const isUserSignedIn = Boolean(auth?.authenticated && auth.actorType === 'user');
   const activeProfile = SOLUTIONS.find((s) => s.key === selectedSolution) ?? SOLUTIONS[0]!;
+  const publicBranchesQuery = useQuery({
+    queryKey: ['public', 'branches'],
+    queryFn: listPublicBranches,
+  });
+  const publicBranches = publicBranchesQuery.data?.branches ?? [];
+  const hasOrgSlug = (slug: string) => publicBranches.some((b) => b.organizationSlug === slug);
+  const hasBranchSlug = (slug: string) => publicBranches.some((b) => b.slug === slug);
+  const hasSeededDemos =
+    hasOrgSlug('carepoint-clinic') ||
+    hasOrgSlug('the-grooming-studio') ||
+    hasBranchSlug('campus-admin');
+  const firstBranch = publicBranches[0] ?? null;
+
+  const clinicTarget = hasOrgSlug('carepoint-clinic')
+    ? '/business/carepoint-clinic'
+    : firstBranch
+      ? `/business/${firstBranch.organizationSlug}`
+      : '/directory';
+  const kioskTarget = hasBranchSlug('campus-admin')
+    ? '/kiosk/campus-admin'
+    : firstBranch
+      ? `/kiosk/${firstBranch.slug}`
+      : '/directory';
+  const industryStorefrontTarget = hasOrgSlug(activeProfile.demoSlug)
+    ? `/business/${activeProfile.demoSlug}`
+    : firstBranch
+      ? `/business/${firstBranch.organizationSlug}`
+      : '/directory';
 
   return (
     <div className="space-y-14 pb-8">
@@ -234,17 +264,27 @@ export function MarketingLandingPage() {
             </div>
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <Link
-                to="/business/carepoint-clinic"
+                to={clinicTarget}
                 className="flex items-center justify-between rounded-lg border border-[var(--qf-border)] bg-[var(--qf-surface)] px-3 py-2 font-medium text-[var(--qf-text)] hover:border-[var(--qf-accent)]"
               >
-                <span>Open clinic demo</span>
+                <span>
+                  {hasOrgSlug('carepoint-clinic')
+                    ? 'Open clinic demo'
+                    : firstBranch
+                      ? 'Open live portal'
+                      : 'Browse directory'}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
               </Link>
               <Link
-                to="/kiosk/campus-admin"
+                to={kioskTarget}
                 className="flex items-center justify-between rounded-lg border border-[var(--qf-border)] bg-[var(--qf-surface)] px-3 py-2 font-medium text-[var(--qf-text)] hover:border-[var(--qf-accent)]"
               >
-                <span>Try kiosk view</span>
+                <span>
+                  {hasBranchSlug('campus-admin') || firstBranch
+                    ? 'Try kiosk view'
+                    : 'Set up workspace'}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 text-[var(--qf-accent)]" />
               </Link>
             </div>
@@ -311,10 +351,16 @@ export function MarketingLandingPage() {
               </ul>
               <div className="pt-2">
                 <Link
-                  to={`/business/${activeProfile.demoSlug}`}
+                  to={industryStorefrontTarget}
                   className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--qf-accent-soft)] px-4 text-xs font-semibold text-[var(--qf-accent)] hover:underline"
                 >
-                  <span>Visit {activeProfile.demoOrgName} storefront</span>
+                  <span>
+                    {hasOrgSlug(activeProfile.demoSlug) || !publicBranchesQuery.isSuccess
+                      ? `Visit ${activeProfile.demoOrgName} storefront`
+                      : firstBranch
+                        ? `Visit ${firstBranch.organizationName} storefront`
+                        : 'Browse service directory'}
+                  </span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -473,40 +519,85 @@ export function MarketingLandingPage() {
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: 'CarePoint Clinic',
-              sub: 'Clinics & Doctors portal',
-              to: '/business/carepoint-clinic',
-            },
-            {
-              title: 'The Grooming Studio',
-              sub: 'Salons & Stylists portal',
-              to: '/business/the-grooming-studio',
-            },
-            {
-              title: 'Campus Display TV',
-              sub: 'Live waiting room screen',
-              to: '/display/campus-admin',
-            },
-            {
-              title: 'Campus Lobby Kiosk',
-              sub: 'Auto-reset check-in station',
-              to: '/kiosk/campus-admin',
-            },
-          ].map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="flex items-center justify-between rounded-xl border border-[var(--qf-border)] bg-[var(--qf-bg)] p-3.5 transition-colors hover:border-[var(--qf-accent)]"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[var(--qf-text)]">{link.title}</p>
-                <p className="truncate text-xs text-[var(--qf-text-muted)]">{link.sub}</p>
-              </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--qf-accent)]" />
-            </Link>
-          ))}
+          {hasSeededDemos
+            ? [
+                {
+                  title: 'CarePoint Clinic',
+                  sub: 'Clinics & Doctors portal',
+                  to: '/business/carepoint-clinic',
+                },
+                {
+                  title: 'The Grooming Studio',
+                  sub: 'Salons & Stylists portal',
+                  to: '/business/the-grooming-studio',
+                },
+                {
+                  title: 'Campus Display TV',
+                  sub: 'Live waiting room screen',
+                  to: '/display/campus-admin',
+                },
+                {
+                  title: 'Campus Lobby Kiosk',
+                  sub: 'Auto-reset check-in station',
+                  to: '/kiosk/campus-admin',
+                },
+              ].map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="flex items-center justify-between rounded-xl border border-[var(--qf-border)] bg-[var(--qf-bg)] p-3.5 transition-colors hover:border-[var(--qf-accent)]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[var(--qf-text)]">
+                      {link.title}
+                    </p>
+                    <p className="truncate text-xs text-[var(--qf-text-muted)]">{link.sub}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--qf-accent)]" />
+                </Link>
+              ))
+            : publicBranches.length > 0
+              ? publicBranches.slice(0, 4).map((branch) => (
+                  <Link
+                    key={branch.id}
+                    to={`/b/${branch.slug}`}
+                    className="flex items-center justify-between rounded-xl border border-[var(--qf-border)] bg-[var(--qf-bg)] p-3.5 transition-colors hover:border-[var(--qf-accent)]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[var(--qf-text)]">
+                        {branch.organizationName}
+                      </p>
+                      <p className="truncate text-xs text-[var(--qf-text-muted)]">{branch.name}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--qf-accent)]" />
+                  </Link>
+                ))
+              : [
+                  {
+                    title: isUserSignedIn ? 'Open workspace setup' : 'Create business account',
+                    sub: 'Launch your branches, services & QR check-in',
+                    to: isUserSignedIn ? '/org/onboarding' : '/register',
+                  },
+                  {
+                    title: 'Service directory',
+                    sub: 'Live locations appear automatically once published',
+                    to: '/directory',
+                  },
+                ].map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="flex items-center justify-between rounded-xl border border-[var(--qf-border)] bg-[var(--qf-bg)] p-3.5 transition-colors hover:border-[var(--qf-accent)] sm:col-span-1 lg:col-span-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[var(--qf-text)]">
+                        {link.title}
+                      </p>
+                      <p className="truncate text-xs text-[var(--qf-text-muted)]">{link.sub}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--qf-accent)]" />
+                  </Link>
+                ))}
         </div>
       </section>
 
