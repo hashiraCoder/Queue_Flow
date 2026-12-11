@@ -8,7 +8,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-[var(--qf-bg)] text-[var(--qf-text)]">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link
-          to="/"
+          to="/directory"
           className="inline-flex items-center gap-2 text-sm font-medium text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]"
         >
           <ArrowLeft className="h-4 w-4" />
