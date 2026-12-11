@@ -304,14 +304,19 @@ export function CountersPage() {
             key: 'actions',
             header: 'Availability',
             align: 'right',
-            cell: (c) =>
-              canManageOrg ? (
+            cell: (c) => {
+              if (!canManageOrg) return null;
+              const isRowPending =
+                statusMutation.isPending && statusMutation.variables?.counterId === c.id;
+              const pendingTargetStatus = isRowPending ? statusMutation.variables?.status : null;
+              return (
                 <div className="flex justify-end gap-1.5">
                   {c.status !== COUNTER_STATUS.AVAILABLE && c.status !== COUNTER_STATUS.BUSY && (
                     <Button
                       size="sm"
                       variant="success"
-                      loading={statusMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingTargetStatus === COUNTER_STATUS.AVAILABLE}
                       onClick={() =>
                         statusMutation.mutate({
                           counterId: c.id,
@@ -328,7 +333,8 @@ export function CountersPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      loading={statusMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingTargetStatus === COUNTER_STATUS.BREAK}
                       onClick={() =>
                         statusMutation.mutate({
                           counterId: c.id,
@@ -344,7 +350,8 @@ export function CountersPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      loading={statusMutation.isPending}
+                      disabled={isRowPending}
+                      loading={pendingTargetStatus === COUNTER_STATUS.OFFLINE}
                       onClick={() =>
                         statusMutation.mutate({
                           counterId: c.id,
@@ -357,7 +364,8 @@ export function CountersPage() {
                     </Button>
                   )}
                 </div>
-              ) : null,
+              );
+            },
           },
         ]}
       />
