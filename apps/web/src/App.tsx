@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { useWorkspace, WorkspaceProvider } from './contexts/WorkspaceContext';
+import { ApiClientError } from './lib/api-client';
 import {
   AuthLayout,
   CustomerLayout,
@@ -94,6 +95,12 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 10_000,
       refetchOnWindowFocus: false,
+      retry: (failureCount, error) => {
+        if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) {
+          return false;
+        }
+        return failureCount < 2;
+      },
     },
   },
 });
