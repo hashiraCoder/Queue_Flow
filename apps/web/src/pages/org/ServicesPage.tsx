@@ -699,13 +699,17 @@ export function ServicesPage() {
             cell: (s) => {
               const queue = findBestServiceQueue(s.id, queues);
               const queueClosedOrPaused = s.isActive && s.walkInEnabled && queue?.status !== 'OPEN';
+              const isOpeningRow =
+                openQueueMutation.isPending && openQueueMutation.variables?.id === s.id;
+              const isTogglingRow =
+                toggleMutation.isPending && toggleMutation.variables?.serviceId === s.id;
               return canManageOrg ? (
                 <div className="flex justify-end gap-1.5">
                   {queueClosedOrPaused && (
                     <Button
                       size="sm"
                       variant="primary"
-                      loading={openQueueMutation.isPending}
+                      loading={isOpeningRow}
                       onClick={() => openQueueMutation.mutate({ id: s.id, name: s.name })}
                     >
                       {queue?.status === 'PAUSED' ? 'Resume queue' : 'Open queue'}
@@ -718,7 +722,7 @@ export function ServicesPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    loading={toggleMutation.isPending}
+                    loading={isTogglingRow}
                     onClick={() =>
                       toggleMutation.mutate({ serviceId: s.id, isActive: !s.isActive })
                     }
