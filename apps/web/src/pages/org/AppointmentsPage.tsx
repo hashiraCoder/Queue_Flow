@@ -161,7 +161,11 @@ export function AppointmentsPage() {
                   <>
                     <Button
                       size="sm"
-                      loading={checkInMutation.isPending}
+                      disabled={
+                        (checkInMutation.isPending && checkInMutation.variables === a.id) ||
+                        (cancelMutation.isPending && cancelMutation.variables === a.id)
+                      }
+                      loading={checkInMutation.isPending && checkInMutation.variables === a.id}
                       onClick={() => checkInMutation.mutate(a.id)}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -170,7 +174,11 @@ export function AppointmentsPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      loading={cancelMutation.isPending}
+                      disabled={
+                        (checkInMutation.isPending && checkInMutation.variables === a.id) ||
+                        (cancelMutation.isPending && cancelMutation.variables === a.id)
+                      }
+                      loading={cancelMutation.isPending && cancelMutation.variables === a.id}
                       onClick={() => cancelMutation.mutate(a.id)}
                     >
                       <XCircle className="h-3.5 w-3.5" />
