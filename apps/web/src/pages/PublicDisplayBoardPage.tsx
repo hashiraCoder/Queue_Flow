@@ -92,7 +92,7 @@ export function PublicDisplayBoardPage() {
         action={
           <Link
             to="/directory"
-            className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+            className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
           >
             Service directory
           </Link>
@@ -109,7 +109,7 @@ export function PublicDisplayBoardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--qf-border)] bg-[var(--qf-surface)] p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]">
             <Monitor className="h-5 w-5" />
           </div>
           <div>
