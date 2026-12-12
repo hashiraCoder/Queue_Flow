@@ -206,7 +206,7 @@ export function MarketingLandingPage() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/directory"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120] dark:hover:bg-[#6366F1]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--qf-accent)] px-5 text-sm font-semibold text-[var(--qf-accent-fg)] transition-colors hover:bg-[var(--qf-accent-hover)]"
             >
               <span>Explore live directory</span>
               <ArrowRight className="h-4 w-4" />
@@ -321,7 +321,7 @@ export function MarketingLandingPage() {
                   onClick={() => setSelectedSolution(sol.key)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]'
+                      ? 'bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]'
                       : 'border border-[var(--qf-border)] bg-[var(--qf-surface)] text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]'
                   }`}
                 >
@@ -511,7 +511,7 @@ export function MarketingLandingPage() {
           </div>
           <Link
             to="/directory"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-xs font-semibold text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--qf-accent)] px-4 text-xs font-semibold text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
           >
             <span>Open public directory</span>
             <ArrowRight className="h-3.5 w-3.5" />
