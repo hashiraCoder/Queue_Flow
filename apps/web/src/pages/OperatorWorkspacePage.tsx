@@ -458,7 +458,7 @@ export function OperatorWorkspacePage() {
               <div className="flex flex-wrap justify-center gap-2">
                 <Link
                   to="/org/counters"
-                  className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+                  className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
                 >
                   Configure counters
                 </Link>
