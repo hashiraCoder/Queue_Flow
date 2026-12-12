@@ -21,7 +21,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex flex-1 items-center justify-center px-4 pb-12 pt-4">
         <div className="w-full max-w-md space-y-5">
           <div className="flex items-center justify-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4F46E5] text-sm font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--qf-accent)] text-sm font-bold text-[var(--qf-accent-fg)]">
               QF
             </span>
             <span className="text-lg font-semibold tracking-tight">QueueFlow</span>
