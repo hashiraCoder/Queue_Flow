@@ -25,7 +25,7 @@ export function OperatorLayout({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">Console</span>
             </Link>
             <div className="flex min-w-0 items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-xs font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--qf-accent)] text-xs font-bold text-[var(--qf-accent-fg)]">
                 <MonitorPlay className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -82,7 +82,7 @@ export function OperatorLayout({ children }: { children: ReactNode }) {
             action={
               <Link
                 to="/login"
-                className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+                className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
               >
                 Sign in
               </Link>
@@ -96,7 +96,7 @@ export function OperatorLayout({ children }: { children: ReactNode }) {
             action={
               <Link
                 to="/org/onboarding"
-                className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+                className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
               >
                 Set up workspace
               </Link>
