@@ -19,13 +19,13 @@ export function MetricCard({
 }) {
   const iconTone =
     tone === 'accent'
-      ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-[#818CF8]'
+      ? 'bg-[var(--qf-accent-soft)] text-[var(--qf-accent)]'
       : tone === 'success'
-        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
         : tone === 'warning'
-          ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400'
+          ? 'bg-[var(--qf-terracotta-soft)] text-[var(--qf-terracotta)]'
           : tone === 'critical'
-            ? 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400'
+            ? 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300'
             : 'bg-[var(--qf-surface-subtle)] text-[var(--qf-text-muted)]';
 
   return (
