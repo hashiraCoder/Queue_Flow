@@ -73,7 +73,7 @@ export function AcceptInvitationPage() {
             <div className="flex gap-2">
               <Link
                 to="/login"
-                className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-[var(--qf-accent)] text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
               >
                 Sign in
               </Link>
