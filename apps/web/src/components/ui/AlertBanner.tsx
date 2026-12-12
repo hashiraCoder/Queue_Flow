@@ -5,11 +5,11 @@ import { cn } from '../../lib/utils';
 export type AlertTone = 'info' | 'success' | 'warning' | 'critical';
 
 const ALERT_STYLES: Record<AlertTone, string> = {
-  info: 'border-indigo-200 bg-indigo-50/70 text-indigo-900 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200',
+  info: 'border-[var(--qf-accent)]/25 bg-[var(--qf-accent-soft)] text-[var(--qf-text)]',
   success:
-    'border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200',
+    'border-emerald-700/20 bg-emerald-50/80 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200',
   warning:
-    'border-amber-200 bg-amber-50/80 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200',
+    'border-[#B95C3D]/30 bg-[#B95C3D]/10 text-[#6F2E19] dark:border-[#D87A5A]/35 dark:bg-[#D87A5A]/15 dark:text-[#F5C5B4]',
   critical:
     'border-red-200 bg-red-50/80 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200',
 };
