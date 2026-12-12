@@ -220,7 +220,7 @@ export function TicketTrackerPage() {
         action={
           <Link
             to="/"
-            className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+            className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
           >
             Find a location
           </Link>
@@ -313,7 +313,7 @@ export function TicketTrackerPage() {
           </div>
 
           {ticket.status === TICKET_STATUS.CALLED && (
-            <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
+            <div className="flex items-start gap-3 rounded-xl border border-[#B95C3D]/35 bg-[#B95C3D]/12 p-4 text-[#6F2E19] dark:border-[#D87A5A]/35 dark:bg-[#D87A5A]/15 dark:text-[#F5C5B4]">
               <BellRing className="mt-0.5 h-5 w-5 shrink-0 animate-pulse" />
               <div>
                 <p className="font-semibold">
