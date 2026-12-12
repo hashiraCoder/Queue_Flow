@@ -115,7 +115,7 @@ export function ServiceCheckInPage() {
         action={
           <Link
             to={slug ? `/b/${slug}` : '/directory'}
-            className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+            className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
           >
             Back to services
           </Link>
@@ -322,7 +322,7 @@ export function ServiceCheckInPage() {
                   }}
                   className={`rounded-md px-3 py-1 font-medium transition-colors ${
                     mode === 'walkin'
-                      ? 'bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]'
+                      ? 'bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]'
                       : 'text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]'
                   }`}
                 >
@@ -333,7 +333,7 @@ export function ServiceCheckInPage() {
                   onClick={() => setMode('appointment')}
                   className={`rounded-md px-3 py-1 font-medium transition-colors ${
                     mode === 'appointment'
-                      ? 'bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]'
+                      ? 'bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]'
                       : 'text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]'
                   }`}
                 >
@@ -355,7 +355,7 @@ export function ServiceCheckInPage() {
               </p>
               <Link
                 to="/my-tickets"
-                className="inline-flex h-8 items-center rounded-lg bg-[#4F46E5] px-3 font-medium text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+                className="inline-flex h-8 items-center rounded-lg bg-[var(--qf-accent)] px-3 font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
               >
                 Manage in My Tickets &amp; Appointments
               </Link>
