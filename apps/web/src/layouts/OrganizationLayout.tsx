@@ -153,7 +153,7 @@ export function OrganizationLayout({
       <div className="flex h-full flex-col">
         <div className="flex h-14 items-center justify-between border-b border-[var(--qf-border)] px-3.5">
           <Link to="/org" className="flex items-center gap-2.5 overflow-hidden">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-xs font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--qf-accent)] text-xs font-bold text-[var(--qf-accent-fg)]">
               QF
             </span>
             {showLabels && (
@@ -323,7 +323,7 @@ export function OrganizationLayout({
       {isSignedInStaff && mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#171B18]/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -454,7 +454,7 @@ export function OrganizationLayout({
               action={
                 <Link
                   to={`/login?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
-                  className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+                  className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
                 >
                   Sign in to continue
                 </Link>
@@ -469,7 +469,7 @@ export function OrganizationLayout({
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link
                     to="/org/onboarding"
-                    className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+                    className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
                   >
                     Start guided setup
                   </Link>
