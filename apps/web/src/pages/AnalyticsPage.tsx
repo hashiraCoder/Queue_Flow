@@ -542,7 +542,7 @@ export function AnalyticsPage() {
                     <Bar
                       dataKey="totalJoined"
                       name="Joined"
-                      fill="#4F46E5"
+                      fill="var(--qf-accent)"
                       radius={[4, 4, 0, 0]}
                       isAnimationActive={false}
                     />
@@ -604,7 +604,7 @@ export function AnalyticsPage() {
                     <Bar
                       dataKey="arrivals"
                       name="Arrivals"
-                      fill="#818CF8"
+                      fill="var(--qf-terracotta)"
                       radius={[4, 4, 0, 0]}
                       isAnimationActive={false}
                     />
