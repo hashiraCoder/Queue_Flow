@@ -125,7 +125,7 @@ export function QrPreviewCard({
           role="dialog"
           aria-modal="true"
           aria-label={`Printable QR poster for ${title}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171B18]/60 p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-md rounded-2xl border border-[var(--qf-border)] bg-[var(--qf-surface)] p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between gap-2">
@@ -135,20 +135,27 @@ export function QrPreviewCard({
               </Button>
             </div>
 
-            <div className="qf-print-poster rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-900">
+            <div className="qf-print-poster rounded-xl border border-[#DCDDD4] bg-[#FFFEFA] p-6 text-center text-[#202522]">
               <div className="mx-auto max-w-sm space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#184A3B]">
                   QueueFlow Check-In
                 </p>
-                <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-                {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
-                <div className="mx-auto inline-flex rounded-2xl border-2 border-slate-200 bg-white p-4">
-                  <QRCodeSVG value={fullUrl} size={220} level="M" includeMargin={false} />
+                <h2 className="text-xl font-bold text-[#202522]">{title}</h2>
+                {subtitle && <p className="text-sm text-[#575F59]">{subtitle}</p>}
+                <div className="mx-auto inline-flex rounded-2xl border-2 border-[#DCDDD4] bg-[#FFFEFA] p-4">
+                  <QRCodeSVG
+                    value={fullUrl}
+                    size={220}
+                    level="M"
+                    fgColor="#202522"
+                    bgColor="#FFFEFA"
+                    includeMargin={false}
+                  />
                 </div>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-[#575F59]">
                   Point your phone camera at the code above to join or track your turn online.
                 </p>
-                <p className="break-all rounded-md bg-slate-100 px-3 py-1.5 font-mono text-[11px] text-slate-700">
+                <p className="break-all rounded-md bg-[#F5F3ED] px-3 py-1.5 font-mono text-[11px] text-[#202522]">
                   {fullUrl}
                 </p>
               </div>
