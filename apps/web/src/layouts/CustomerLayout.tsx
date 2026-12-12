@@ -29,7 +29,7 @@ export function CustomerLayout({
             </Link>
             <span className="h-4 w-px bg-[var(--qf-border)]" aria-hidden="true" />
             <Link to="/" className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#4F46E5] text-[11px] font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--qf-accent)] text-[11px] font-bold text-[var(--qf-accent-fg)]">
                 QF
               </span>
               <span className="text-sm font-semibold">QueueFlow</span>
