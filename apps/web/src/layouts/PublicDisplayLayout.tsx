@@ -16,7 +16,7 @@ export function PublicDisplayLayout({
           to="/"
           className="inline-flex items-center gap-2 text-xs font-medium text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#4F46E5] text-[10px] font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--qf-accent)] text-[10px] font-bold text-[var(--qf-accent-fg)]">
             QF
           </span>
           <span>{label}</span>
