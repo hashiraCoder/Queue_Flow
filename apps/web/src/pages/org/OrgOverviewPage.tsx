@@ -209,7 +209,7 @@ export function OrgOverviewPage() {
           action={
             <Link
               to="/org/onboarding"
-              className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+              className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
             >
               Launch setup wizard
             </Link>
@@ -250,7 +250,7 @@ export function OrgOverviewPage() {
             />
             <Link
               to="/operator"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 text-xs font-semibold text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--qf-accent)] px-3.5 text-xs font-semibold text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
             >
               <MonitorPlay className="h-3.5 w-3.5" />
               <span>Counter desk</span>
@@ -273,7 +273,7 @@ export function OrgOverviewPage() {
           action={
             <Link
               to="/org/onboarding"
-              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#4F46E5] px-3 text-xs font-semibold text-white dark:bg-[#818CF8] dark:text-[#0B1120]"
+              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--qf-accent)] px-3 text-xs font-semibold text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
             >
               <span>Resume setup</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -464,7 +464,7 @@ export function OrgOverviewPage() {
                         <Bar
                           dataKey="arrivals"
                           name="Check-ins"
-                          fill="#4F46E5"
+                          fill="var(--qf-accent)"
                           radius={[4, 4, 0, 0]}
                           isAnimationActive={false}
                         />
