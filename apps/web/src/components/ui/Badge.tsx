@@ -4,15 +4,13 @@ import { cn } from '../../lib/utils';
 export type BadgeTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'critical';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral:
-    'border-slate-200 bg-slate-100 text-slate-700 dark:border-[#263449] dark:bg-[#1A2639] dark:text-[#94A3B8]',
-  accent:
-    'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
-  info: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300',
+  neutral: 'border-[var(--qf-border)] bg-[var(--qf-surface-subtle)] text-[var(--qf-text-muted)]',
+  accent: 'border-[var(--qf-accent)]/25 bg-[var(--qf-accent-soft)] text-[var(--qf-accent)]',
+  info: 'border-[var(--qf-accent)]/25 bg-[var(--qf-accent-soft)] text-[var(--qf-accent)]',
   success:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+    'border-emerald-700/20 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
   warning:
-    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+    'border-[#B95C3D]/30 bg-[#B95C3D]/12 text-[#8F3F24] dark:border-[#D87A5A]/35 dark:bg-[#D87A5A]/15 dark:text-[#E9A086]',
   critical:
     'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300',
 };
