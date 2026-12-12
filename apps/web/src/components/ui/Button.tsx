@@ -7,17 +7,17 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#4F46E5] text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120] dark:hover:bg-[#6366F1] dark:hover:text-white shadow-xs',
+    'bg-[var(--qf-accent)] text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)] shadow-xs',
   secondary:
-    'bg-[var(--qf-surface-subtle)] text-[var(--qf-text)] hover:bg-slate-200 dark:hover:bg-[#233249] border border-[var(--qf-border)]',
+    'bg-[var(--qf-surface-subtle)] text-[var(--qf-text)] hover:bg-[#E2DFD5] dark:hover:bg-[#343E36] border border-[var(--qf-border)]',
   outline:
     'border border-[var(--qf-border)] bg-[var(--qf-surface)] text-[var(--qf-text)] hover:bg-[var(--qf-surface-subtle)]',
   ghost:
     'bg-transparent text-[var(--qf-text-muted)] hover:bg-[var(--qf-surface-subtle)] hover:text-[var(--qf-text)]',
   danger:
-    'bg-red-600 text-white hover:bg-red-700 dark:bg-red-500/90 dark:hover:bg-red-500 shadow-xs',
+    'bg-red-700 text-[#FFFEFA] hover:bg-red-800 dark:bg-red-500/90 dark:hover:bg-red-500 shadow-xs',
   success:
-    'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500/90 dark:hover:bg-emerald-500 shadow-xs',
+    'bg-[#184A3B] text-[#FFFEFA] hover:bg-[#12392D] dark:bg-[#A8C9B3] dark:text-[#171B18] dark:hover:bg-[#BED9C7] shadow-xs',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
