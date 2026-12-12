@@ -18,7 +18,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-bold text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--qf-accent)] text-sm font-bold text-[var(--qf-accent-fg)]">
                 QF
               </span>
               <span className="text-base font-semibold tracking-tight">QueueFlow</span>
@@ -138,7 +138,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden h-9 items-center rounded-lg bg-[#4F46E5] px-3.5 text-xs font-semibold text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120] dark:hover:bg-[#6366F1] sm:inline-flex"
+                  className="hidden h-9 items-center rounded-lg bg-[var(--qf-accent)] px-3.5 text-xs font-semibold text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)] sm:inline-flex"
                 >
                   Get started
                 </Link>
