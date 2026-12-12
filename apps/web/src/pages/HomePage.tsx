@@ -87,7 +87,7 @@ export function HomePage() {
                 onClick={() => setIndustryFilter(f.id)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   industryFilter === f.id
-                    ? 'bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]'
+                    ? 'bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]'
                     : 'border border-[var(--qf-border)] bg-[var(--qf-bg)] text-[var(--qf-text-muted)] hover:text-[var(--qf-text)]'
                 }`}
               >
@@ -263,7 +263,7 @@ export function HomePage() {
           </Link>
           <Link
             to="/org/onboarding"
-            className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-3.5 text-xs font-semibold text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+            className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-3.5 text-xs font-semibold text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
           >
             Set up workspace
           </Link>
