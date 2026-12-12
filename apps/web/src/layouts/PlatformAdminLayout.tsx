@@ -16,7 +16,7 @@ export function PlatformAdminLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link to="/admin" className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4F46E5] text-white dark:bg-[#818CF8] dark:text-[#0B1120]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--qf-accent)] text-[var(--qf-accent-fg)]">
                 <Shield className="h-4 w-4" />
               </span>
               <span className="text-sm font-semibold">Platform Console</span>
@@ -68,7 +68,7 @@ export function PlatformAdminLayout({ children }: { children: ReactNode }) {
             action={
               <Link
                 to="/org"
-                className="inline-flex h-9 items-center rounded-lg bg-[#4F46E5] px-4 text-sm font-medium text-white hover:bg-[#4338CA] dark:bg-[#818CF8] dark:text-[#0B1120]"
+                className="inline-flex h-9 items-center rounded-lg bg-[var(--qf-accent)] px-4 text-sm font-medium text-[var(--qf-accent-fg)] hover:bg-[var(--qf-accent-hover)]"
               >
                 Go to organization workspace
               </Link>
